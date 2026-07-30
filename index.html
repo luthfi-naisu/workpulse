@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workload & Overtime Analytics Tool</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom scrollbar to match clean aesthetic */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col md:flex-row">
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="main-sidebar" class="w-full md:w-64 bg-slate-900 text-slate-300 flex flex-col shrink-0 shadow-xl z-20 transition-all duration-300">
+        <!-- Logo Header -->
+        <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">⏱️</span>
+                <div>
+                    <h1 class="text-white font-bold text-base leading-tight tracking-wide">WorkPulse</h1>
+                    <p class="text-xs text-slate-500">Corporate Job Allocation</p>
+                </div>
+            </div>
+            <!-- Burger Icon for Mobile -->
+            <button onclick="toggleMobileSidebar()" class="md:hidden p-1 text-slate-400 hover:text-white focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav id="sidebar-nav" class="flex-1 px-4 py-6 space-y-1.5 hidden md:block">
+            <button onclick="switchView('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all bg-slate-800 text-white shadow-sm cursor-pointer">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                Dashboard Analytics
+            </button>
+            <button onclick="switchView('projects')" id="nav-projects" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
+                Project Management Workload
+            </button>
+            <button onclick="switchView('planner')" id="nav-planner" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                Workload Planner <span class="ml-auto text-xs bg-indigo-500/20 text-indigo-400 px-1.5 py-0.5 rounded font-normal">Manager</span>
+            </button>
+            <button onclick="switchView('timesheet')" id="nav-timesheet" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Timesheet Portal <span class="ml-auto text-xs bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded font-normal">Staff</span>
+            </button>
+            <button onclick="switchView('team')" id="nav-team" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                Team & Jobs Directory
+            </button>
+        </nav>
+
+        <!-- Role Quick Switcher and Profile Context -->
+        <div class="p-4 border-t border-slate-800 mt-auto hidden md:block">
+            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse"></span>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Role Aktif</span>
+                </div>
+                <div class="flex gap-1.5">
+                    <button onclick="setRole('Manager')" id="role-btn-manager" class="flex-1 py-1 text-xs font-bold rounded transition-colors bg-indigo-600 text-white cursor-pointer">Manager</button>
+                    <button onclick="setRole('Employee')" id="role-btn-employee" class="flex-1 py-1 text-xs font-bold rounded transition-colors text-slate-400 hover:bg-slate-800 cursor-pointer">Staff</button>
+                </div>
+            </div>
+            
+            <div class="mt-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-white text-xs">SP</div>
+                    <div>
+                        <h4 class="text-xs font-semibold text-white">Supervisor Panel</h4>
+                        <p class="text-[10px] text-slate-500">Logged in as Admin</p>
+                    </div>
+                </div>
+                <button onclick="triggerResetDemo()" title="Reset data simulasi" class="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer">
+                    🔄
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN BODY CONTENT -->
+    <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+        
+        <!-- TOP BRAND BAR (MOBILE ONLY) -->
+        <header class="bg-slate-900 text-white p-4 flex items-center justify-between md:hidden shadow-md">
+            <div class="flex items-center gap-2">
+                <span class="text-xl">⏱️</span>
+                <span class="font-bold text-sm tracking-wide">WorkPulse Portal</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="triggerResetDemo()" title="Reset data simulasi" class="p-2 text-xs bg-slate-800 rounded text-slate-300">
+                    Reset Demo 🔄
+                </button>
+                <button onclick="toggleMobileSidebar()" class="p-2 text-slate-400 hover:text-white">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- SUB-HEADER BAR WITH STATS AND WEEK SELECTOR -->
+        <section class="bg-white border-b border-slate-200 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase tracking-wider mb-0.5">
+                    <span id="header-subtitle">Overview & Statistics</span>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-800" id="header-title">Dashboard Analitik Kerja</h2>
+            </div>
+
+            <!-- Date Range Selector -->
+            <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-lg border border-slate-200 self-start sm:self-center">
+                <button onclick="changeWeek(-1)" class="p-1.5 rounded-md hover:bg-white text-slate-600 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+                <div class="px-3 text-xs font-bold text-slate-700 select-none">
+                    Pekan: <span id="week-display-range">08 Jun - 14 Jun 2026</span>
+                </div>
+                <button onclick="changeWeek(1)" class="p-1.5 rounded-md hover:bg-white text-slate-600 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ALERTS CONTAINER (TOASTS) -->
+        <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+        <!-- MAIN DYNAMIC SECTIONS CONTAINER -->
+        <div class="p-6 space-y-6">
+
+            <!-- ================= VIEW 1: DASHBOARD ================= -->
+            <div id="view-dashboard" class="space-y-6">
+                <!-- KPI Widgets Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Widget 1: Total Allocated Hours -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between hover:shadow-md transition-shadow">
+                        <div>
+                            <span class="text-xs text-slate-400 font-medium block">Total Rencana Alokasi</span>
+                            <span id="kpi-total-planned" class="text-2xl font-black text-indigo-600 mt-1 block">0 Jam</span>
+                            <span class="text-[10px] text-slate-400 mt-0.5 block">Diplot oleh Manager pekan ini</span>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-xl">🎯</div>
+                    </div>
+                    <!-- Widget 2: Total Actual Hours -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between hover:shadow-md transition-shadow">
+                        <div>
+                            <span class="text-xs text-slate-400 font-medium block">Total Jam Aktual</span>
+                            <span id="kpi-total-actual" class="text-2xl font-black text-emerald-600 mt-1 block">0 Jam</span>
+                            <span class="text-[10px] text-slate-400 mt-0.5 block">Diinput oleh tim via Timesheet</span>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-xl">✍️</div>
+                    </div>
+                    <!-- Widget 3: Overtime / Lembur -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between hover:shadow-md transition-shadow">
+                        <div>
+                            <span class="text-xs text-slate-400 font-medium block">Lembur Terdeteksi</span>
+                            <span id="kpi-total-overtime" class="text-2xl font-black text-rose-600 mt-1 block">0 Jam</span>
+                            <span class="text-[10px] text-rose-500 font-medium mt-0.5 block">⚠️ Memerlukan peninjauan</span>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-rose-50 flex items-center justify-center text-xl">🔥</div>
+                    </div>
+                    <!-- Widget 4: Overall Utilization -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between hover:shadow-md transition-shadow">
+                        <div>
+                            <span class="text-xs text-slate-400 font-medium block">Utilisasi Kerja Tim</span>
+                            <span id="kpi-avg-utilization" class="text-2xl font-black text-amber-600 mt-1 block">0%</span>
+                            <span class="text-[10px] text-slate-400 mt-0.5 block">Rasio Aktual vs Kapasitas Normal</span>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-xl">📊</div>
+                    </div>
+                </div>
+
+                <!-- Project Pipeline Summary Widgets -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <button onclick="filterProjects('ongoing'); switchView('projects')" class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-xs hover:shadow-md transition-all text-left cursor-pointer group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-emerald-600 font-semibold uppercase tracking-wider">Ongoing Projects</span>
+                                <span id="dash-ongoing-count" class="text-2xl font-black text-emerald-700 mt-1 block">0</span>
+                                <span id="dash-ongoing-list" class="text-[10px] text-slate-400 mt-0.5 block truncate max-w-[220px]">-</span>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">🟢</div>
+                        </div>
+                        <span class="text-[10px] text-emerald-600 font-semibold mt-2 inline-block">Lihat Pipeline →</span>
+                    </button>
+                    <button onclick="filterProjects('upcoming'); switchView('projects')" class="bg-white p-5 rounded-2xl border border-indigo-100 shadow-xs hover:shadow-md transition-all text-left cursor-pointer group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-indigo-600 font-semibold uppercase tracking-wider">Upcoming Projects</span>
+                                <span id="dash-upcoming-count" class="text-2xl font-black text-indigo-700 mt-1 block">0</span>
+                                <span id="dash-upcoming-list" class="text-[10px] text-slate-400 mt-0.5 block truncate max-w-[220px]">-</span>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">🔵</div>
+                        </div>
+                        <span class="text-[10px] text-indigo-600 font-semibold mt-2 inline-block">Lihat Pipeline →</span>
+                    </button>
+                </div>
+
+                <!-- Graphic Analytics & Warning Alert Box -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Main Chart: Planned vs Actual -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm lg:col-span-2 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-800">Visualisasi Beban Kerja vs Jam Aktual</h3>
+                                <p class="text-xs text-slate-400">Realisasi jam kerja nyata harian vs perencanaan awal secara akumulatif.</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <span class="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                                    <span class="w-3 h-3 bg-indigo-600 rounded-xs"></span> Rencana
+                                </span>
+                                <span class="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                                    <span class="w-3 h-3 bg-emerald-500 rounded-xs"></span> Aktual
+                                </span>
+                            </div>
+                        </div>
+                        <div class="h-80 relative">
+                            <canvas id="overtimeMainChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Side Notifications / Alert Box for Manager -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col">
+                        <div class="border-b border-slate-100 pb-4 mb-4">
+                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                                🔔 Radar Peringatan Kerja
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Mendeteksi anggota yang terindikasi Overloaded (Plotting berlebih) atau Overtime (Lembur aktual).</p>
+                        </div>
+                        <div id="dashboard-alerts-list" class="flex-1 space-y-3 overflow-y-auto max-h-80 pr-1">
+                            <!-- Dynamic Content -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Table of Overtime/Lembur By Staff -->
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800">Ringkasan Jam Lembur & Beban Tim</h3>
+                            <p class="text-xs text-slate-400">Analisis rasio efisiensi, sisa kapasitas, serta total jam lembur nyata masing-masing staf.</p>
+                        </div>
+                        <button onclick="exportToCSV()" class="bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs border border-slate-300 px-3.5 py-2 rounded-lg inline-flex items-center gap-2 transition-colors cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            Ekspor CSV Laporan
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-3.5 px-6">Karyawan</th>
+                                    <th class="py-3.5 px-6 text-center">Beban Direncanakan</th>
+                                    <th class="py-3.5 px-6 text-center">Jam Aktual (Timesheet)</th>
+                                    <th class="py-3.5 px-6 text-center">Limit Kapasitas Normal</th>
+                                    <th class="py-3.5 px-6 text-center">Status Kehadiran</th>
+                                    <th class="py-3.5 px-6 text-center">Utilisasi Kerja</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-summary-rows" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated Dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Matriks Jam Kerja Harian & Lembur Tim (All Employees Overtime Matrix) -->
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden mt-6">
+                    <div class="p-6 border-b border-slate-100 bg-slate-50/50">
+                        <h3 class="text-base font-bold text-slate-800">Matriks Jam Kerja Harian & Lembur Tim</h3>
+                        <p class="text-xs text-slate-400">Tinjauan harian jam kerja riil seluruh staf. Angka merah mengindikasikan lembur harian (Aktual > Rencana).</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse table-fixed min-w-[950px]">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-3 px-6 w-1/4">Karyawan</th>
+                                    <th class="py-3 px-3 text-center">Senin</th>
+                                    <th class="py-3 px-3 text-center">Selasa</th>
+                                    <th class="py-3 px-3 text-center">Rabu</th>
+                                    <th class="py-3 px-3 text-center">Kamis</th>
+                                    <th class="py-3 px-3 text-center">Jumat</th>
+                                    <th class="py-3 px-3 text-center bg-slate-150">Sabtu</th>
+                                    <th class="py-3 px-3 text-center bg-slate-150">Minggu</th>
+                                    <th class="py-3 px-4 text-center font-bold bg-slate-200 text-slate-800">Total Jam</th>
+                                    <th class="py-3 px-4 text-center font-bold bg-rose-100 text-rose-800">Total Lembur</th>
+                                </tr>
+                            </thead>
+                            <tbody id="master-timesheet-grid-rows" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated Dynamically via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= VIEW 2: PROJECT MANAGEMENT WORKLOAD ================= -->
+            <div id="view-projects" class="space-y-6 hidden">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterProjects('ongoing')" id="filter-ongoing" class="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-colors cursor-pointer">Ongoing</button>
+                    <button onclick="filterProjects('upcoming')" id="filter-upcoming" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer">Upcoming</button>
+                    <button onclick="filterProjects('completed')" id="filter-completed" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer">Completed</button>
+                    <button onclick="filterProjects('all')" id="filter-all" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer">Semua</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                    <div class="bg-white p-4 rounded-xl border border-slate-100 text-center">
+                        <span class="text-[10px] text-slate-400 font-semibold uppercase">Ongoing</span>
+                        <span id="pipeline-kpi-ongoing" class="block text-xl font-black text-emerald-600">0</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-100 text-center">
+                        <span class="text-[10px] text-slate-400 font-semibold uppercase">Upcoming</span>
+                        <span id="pipeline-kpi-upcoming" class="block text-xl font-black text-indigo-600">0</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-100 text-center">
+                        <span class="text-[10px] text-slate-400 font-semibold uppercase">Plan Pekan Ini</span>
+                        <span id="pipeline-kpi-planned" class="block text-xl font-black text-indigo-600">0j</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-100 text-center">
+                        <span class="text-[10px] text-slate-400 font-semibold uppercase">Aktual Pekan Ini</span>
+                        <span id="pipeline-kpi-actual" class="block text-xl font-black text-emerald-600">0j</span>
+                    </div>
+                </div>
+                <div id="project-pipeline-list" class="space-y-4">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- ================= VIEW 3: WORKLOAD PLANNER ================= -->
+            <div id="view-planner" class="space-y-6 hidden">
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        ➕ Plot Beban Kerja Baru (Manager Allocation)
+                    </h3>
+                    <form id="plan-add-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Pilih Tim Karyawan</label>
+                            <select id="plan-member-select" class="w-full border border-slate-200 rounded-lg p-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-medium transition-colors">
+                                <!-- Populated Dynamically -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Pilih Job Induk / Job Name</label>
+                            <select id="plan-project-select" class="w-full border border-slate-200 rounded-lg p-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-medium transition-colors">
+                                <!-- Populated Dynamically -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Hari Alokasi</label>
+                            <select id="plan-day-select" class="w-full border border-slate-200 rounded-lg p-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-medium transition-colors">
+                                <option value="Monday">Senin</option>
+                                <option value="Tuesday">Selasa</option>
+                                <option value="Wednesday">Rabu</option>
+                                <option value="Thursday">Kamis</option>
+                                <option value="Friday">Jumat</option>
+                                <option value="Saturday">Sabtu</option>
+                                <option value="Sunday">Minggu</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Deskripsi Tugas / Instruksi</label>
+                            <input type="text" id="plan-desc-input" placeholder="Misal: Review API Specs" class="w-full border border-slate-200 rounded-lg p-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Estimasi Jam Kerja</label>
+                            <div class="flex gap-2">
+                                <input type="number" id="plan-hours-input" placeholder="Jam" min="1" max="24" required class="w-full border border-slate-200 rounded-lg p-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-bold transition-colors">
+                                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-5 py-2.5 rounded-lg transition-all shadow-md shrink-0 cursor-pointer">
+                                    Alokasikan
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Visual Interactive Grid by Employee -->
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800">Matriks Perencanaan Workload Mingguan</h3>
+                            <p class="text-xs text-slate-400">Arahkan kursor pada angka untuk membatalkan plotting rencana secara langsung. Total harian akan memicu highlight kuning apabila melebihi batas harian.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs bg-slate-100 border border-slate-200 text-slate-700 px-2.5 py-1 rounded-full font-semibold">Kapasitas Maksimal: 8 Jam / Hari</span>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse table-fixed min-w-[1100px]">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-3 px-6 w-1/5">Anggota Tim</th>
+                                    <th class="py-3 px-4 w-1/4">Rincian Client & Job Kerja</th>
+                                    <th class="py-3 px-4 text-center">Sen</th>
+                                    <th class="py-3 px-4 text-center">Sel</th>
+                                    <th class="py-3 px-4 text-center">Rab</th>
+                                    <th class="py-3 px-4 text-center">Kam</th>
+                                    <th class="py-3 px-4 text-center">Jum</th>
+                                    <th class="py-3 px-4 text-center bg-slate-150">Sab</th>
+                                    <th class="py-3 px-4 text-center bg-slate-150">Min</th>
+                                    <th class="py-3 px-4 text-center font-black bg-indigo-50 text-indigo-900">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="planner-grid-rows" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated Dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= VIEW 3: TIMESHEET PORTAL (STAFF VIEW) ================= -->
+            <div id="view-timesheet" class="space-y-6 hidden">
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-700 p-6 rounded-2xl text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-lg font-bold">Portal Timesheet Pengisian Mandiri (Staff Area)</h3>
+                        <p class="text-xs text-emerald-100 max-w-xl mt-1">Simulasikan pengisian jam kerja harian Anda. Kolom input akan otomatis mendeteksi status lembur (overtime) secara real-time demi transparansi.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <label class="text-xs font-semibold uppercase tracking-wider text-emerald-100 shrink-0">Beralih Akun:</label>
+                        <select id="timesheet-staff-picker" onchange="renderTimesheetPortal()" class="border border-emerald-500 rounded-lg p-2 bg-emerald-800 text-white font-bold text-xs outline-none focus:ring-2 focus:ring-white">
+                            <!-- Populated Dynamically -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Active Weekly Timesheet Grid -->
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                                📝 Input Jam Kerja Aktual Seminggu: <span id="timesheet-active-name" class="text-emerald-600">Budi Saputra</span>
+                            </h3>
+                            <p class="text-xs text-slate-400">Gunakan angka jam aktual Anda. Placeholder menunjukkan jam alokasi rencana (Planned Hours).</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs">
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 bg-indigo-100 rounded-sm"></span> Alokasi</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 bg-emerald-100 rounded-sm"></span> Sesuai Target</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 bg-rose-100 rounded-sm"></span> Deteksi Lembur</span>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse table-fixed min-w-[1100px]">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-3.5 px-6 w-1/4">Rincian Client & Job Kerja</th>
+                                    <th class="py-3.5 px-4 text-center">Senin</th>
+                                    <th class="py-3.5 px-4 text-center">Selasa</th>
+                                    <th class="py-3.5 px-4 text-center">Rabu</th>
+                                    <th class="py-3.5 px-4 text-center">Kamis</th>
+                                    <th class="py-3.5 px-4 text-center">Jumat</th>
+                                    <th class="py-3.5 px-4 text-center bg-slate-150">Sabtu</th>
+                                    <th class="py-3.5 px-4 text-center bg-slate-150">Minggu</th>
+                                    <th class="py-3.5 px-4 w-1/5">Keterangan / Aktivitas Kerja</th>
+                                    <th class="py-3.5 px-4 text-center font-black bg-emerald-50 text-emerald-900">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="timesheet-grid-rows" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated Dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end">
+                    <button onclick="saveTimesheetData()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-6 py-3 rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer">
+                        💾 Simpan & Sinkronisasi Timesheet
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= VIEW 4: TEAM & PROJECTS ================= -->
+            <div id="view-team" class="grid grid-cols-1 lg:grid-cols-2 gap-6 hidden">
+                <!-- Team Section -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                    <div class="border-b border-slate-100 pb-4">
+                        <h3 class="text-base font-bold text-slate-800">Manajemen Anggota Tim</h3>
+                        <p class="text-xs text-slate-400">Daftarkan tim kerja baru dan definisikan batas jam kerja harian normal mereka.</p>
+                    </div>
+                    
+                    <form id="add-member-form" class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="member-name-input" placeholder="Nama Lengkap Anggota" required class="flex-1 border border-slate-200 rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white">
+                        <input type="number" id="member-capacity-input" placeholder="Batas Jam (Default 8)" min="1" max="24" class="w-full sm:w-32 border border-slate-200 rounded-lg p-2.5 text-sm text-center outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white">
+                        <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition-colors cursor-pointer">Tambah</button>
+                    </form>
+
+                    <div class="overflow-y-auto max-h-96 pr-1">
+                        <ul id="team-list" class="divide-y divide-slate-100">
+                            <!-- Populated Dynamically -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Projects/Jobs Section -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                    <div class="border-b border-slate-100 pb-4">
+                        <h3 class="text-base font-bold text-slate-800">Manajemen Daftar Job Kerja & Client</h3>
+                        <p class="text-xs text-slate-400">Atur database job aktif berserta rincian Client, No Job, dan Job Induk secara akurat.</p>
+                    </div>
+
+                    <form id="add-project-form" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="job-number-input" placeholder="Job Number (Contoh: JB005)" required class="border border-slate-200 rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white">
+                            <input type="text" id="client-name-input" placeholder="Nama Client (Contoh: PT Telkom)" required class="border border-slate-200 rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="parent-job-input" placeholder="Job Induk (Contoh: Web Suite)" required class="border border-slate-200 rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white">
+                            <input type="text" id="job-name-input" placeholder="Nama Job (Contoh: UI/UX Redesign)" required class="border border-slate-200 rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white">
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Status</label>
+                                <select id="job-status-input" class="w-full border border-slate-200 rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white">
+                                    <option value="upcoming">Upcoming</option>
+                                    <option value="ongoing">Ongoing</option>
+                                    <option value="completed">Completed</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tanggal Mulai</label>
+                                <input type="date" id="job-start-input" class="w-full border border-slate-200 rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tanggal Selesai</label>
+                                <input type="date" id="job-end-input" class="w-full border border-slate-200 rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold py-2.5 rounded-lg transition-colors cursor-pointer">
+                            ➕ Daftarkan Job Baru
+                        </button>
+                    </form>
+
+                    <div class="overflow-y-auto max-h-96 pr-1">
+                        <ul id="projects-list" class="divide-y divide-slate-100">
+                            <!-- Populated Dynamically -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Custom Popup Modal (Alternative to alert/confirm) -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 flex items-center justify-center hidden opacity-0 transition-all duration-300">
+        <div class="bg-white p-6 rounded-2xl max-w-md w-full shadow-2xl mx-4 transform scale-95 transition-transform duration-300">
+            <div class="text-3xl mb-2" id="modal-icon">⚠️</div>
+            <h3 class="text-lg font-bold text-slate-800 mb-2" id="modal-title">Perhatian</h3>
+            <p class="text-slate-500 text-sm mb-5 leading-relaxed" id="modal-message">Apakah Anda yakin untuk melakukan aksi ini?</p>
+            <div class="flex gap-2 justify-end">
+                <button id="modal-cancel-btn" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition-colors cursor-pointer">Batal</button>
+                <button id="modal-confirm-btn" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer">Konfirmasi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT APPLICATION -->
+    <script>
+        // ================= STATE DATA (LOCAL STORAGE / INITIAL DEFAULT) =================
+        const DEFAULT_MEMBERS = [
+            { id: "m1", name: "Budi Saputra", dailyCapacity: 8, role: "Backend Developer" },
+            { id: "m2", name: "Siti Rahma", dailyCapacity: 8, role: "Frontend UI/UX" },
+            { id: "m3", name: "Andi Wijaya", dailyCapacity: 8, role: "QA Engineer" }
+        ];
+
+        // Refactored to include Client, Job Induk, Job Number, and Job Name
+        const DEFAULT_JOBS = [
+            { jobNumber: "JB-001", clientName: "PT GoTo Sejahtera", parentJob: "E-Commerce App Suite", jobName: "Payment Gateway Integration", status: "ongoing", startDate: "2026-06-01", endDate: "2026-06-30" },
+            { jobNumber: "JB-002", clientName: "Bank Central Mandiri", parentJob: "Database Security Upgrade", jobName: "User Access Migration", status: "ongoing", startDate: "2026-06-05", endDate: "2026-06-25" },
+            { jobNumber: "JB-003", clientName: "Startup Akselerasi", parentJob: "SaaS Dashboard Dev", jobName: "QA Bug Fixing Iteration 2", status: "ongoing", startDate: "2026-06-01", endDate: "2026-06-20" },
+            { jobNumber: "JB-004", clientName: "PT Internal", parentJob: "Internal ERP System", jobName: "HR Portal Core Module", status: "ongoing", startDate: "2026-06-08", endDate: "2026-07-10" },
+            { jobNumber: "JB-005", clientName: "PT ABC Media", parentJob: "Mobile App Revamp", jobName: "Phase 2 UI Development", status: "upcoming", startDate: "2026-06-22", endDate: "2026-07-15" },
+            { jobNumber: "JB-006", clientName: "Startup XYZ", parentJob: "API Modernization", jobName: "API Migration v2", status: "upcoming", startDate: "2026-07-01", endDate: "2026-08-15" }
+        ];
+
+        const BASE_WEEK_START = '2026-06-08';
+        const NEXT_WEEK_START = '2026-06-15';
+
+        const DEFAULT_ALLOCATIONS = [
+            { id: "a1", memberId: "m1", jobNumber: "JB-001", day: "Monday", hours: 6, description: "Review dokumentasi API & setup sandbox", weekStart: BASE_WEEK_START },
+            { id: "a2", memberId: "m1", jobNumber: "JB-002", day: "Monday", hours: 4, description: "Scripting database user access", weekStart: BASE_WEEK_START },
+            { id: "a3", memberId: "m1", jobNumber: "JB-001", day: "Tuesday", hours: 8, description: "Coding callback webhook", weekStart: BASE_WEEK_START },
+            { id: "a4", memberId: "m1", jobNumber: "JB-001", day: "Wednesday", hours: 8, description: "Testing environment sandbox", weekStart: BASE_WEEK_START },
+            { id: "a5", memberId: "m1", jobNumber: "JB-002", day: "Thursday", hours: 6, description: "Asistensi migrasi user table", weekStart: BASE_WEEK_START },
+            { id: "a6", memberId: "m1", jobNumber: "JB-002", day: "Friday", hours: 6, description: "Dokumentasi pasca migrasi", weekStart: BASE_WEEK_START },
+            { id: "a7", memberId: "m2", jobNumber: "JB-001", day: "Monday", hours: 8, description: "Slicing checkout page", weekStart: BASE_WEEK_START },
+            { id: "a8", memberId: "m2", jobNumber: "JB-004", day: "Tuesday", hours: 4, description: "Desain modul timesheet", weekStart: BASE_WEEK_START },
+            { id: "a9", memberId: "m2", jobNumber: "JB-004", day: "Wednesday", hours: 4, description: "Revisi layout form", weekStart: BASE_WEEK_START },
+            { id: "a10", memberId: "m3", jobNumber: "JB-003", day: "Monday", hours: 6, description: "Eksplorasi Bug List", weekStart: BASE_WEEK_START },
+            { id: "a11", memberId: "m3", jobNumber: "JB-003", day: "Wednesday", hours: 8, description: "Regression testing QA", weekStart: BASE_WEEK_START },
+            { id: "a12", memberId: "m3", jobNumber: "JB-003", day: "Friday", hours: 8, description: "Penyusunan QA Sign-off report", weekStart: BASE_WEEK_START },
+            { id: "a13", memberId: "m1", jobNumber: "JB-001", day: "Monday", hours: 8, description: "Lanjutan payment gateway phase 2", weekStart: NEXT_WEEK_START },
+            { id: "a14", memberId: "m2", jobNumber: "JB-004", day: "Monday", hours: 6, description: "HR portal integration testing", weekStart: NEXT_WEEK_START },
+            { id: "a15", memberId: "m3", jobNumber: "JB-003", day: "Tuesday", hours: 4, description: "Final QA sign-off prep", weekStart: NEXT_WEEK_START }
+        ];
+
+        const DEFAULT_TIMESHEETS = [
+            { id: "t1", memberId: "m1", jobNumber: "JB-001", day: "Monday", hours: 8, description: "Selesai setup sandbox dan tes koneksi API", weekStart: BASE_WEEK_START },
+            { id: "t2", memberId: "m1", jobNumber: "JB-002", day: "Monday", hours: 4, description: "Migrasi script table rampung", weekStart: BASE_WEEK_START },
+            { id: "t3", memberId: "m1", jobNumber: "JB-001", day: "Tuesday", hours: 8, description: "Testing Callback Webhook sukses", weekStart: BASE_WEEK_START },
+            { id: "t4", memberId: "m1", jobNumber: "JB-001", day: "Wednesday", hours: 9, description: "Optimasi security credential (Lembur +1j)", weekStart: BASE_WEEK_START },
+            { id: "t5", memberId: "m1", jobNumber: "JB-002", day: "Thursday", hours: 6, description: "Pemetaan user id lama ke user id baru", weekStart: BASE_WEEK_START },
+            { id: "t6", memberId: "m1", jobNumber: "JB-002", day: "Friday", hours: 6, description: "Serah terima dokumen ke DB Admin", weekStart: BASE_WEEK_START },
+            { id: "t7", memberId: "m2", jobNumber: "JB-001", day: "Monday", hours: 8, description: "Slicing page responsive checkout", weekStart: BASE_WEEK_START },
+            { id: "t8", memberId: "m2", jobNumber: "JB-004", day: "Tuesday", hours: 5, description: "Desain layout HR Module (Lembur +1j)", weekStart: BASE_WEEK_START },
+            { id: "t9", memberId: "m2", jobNumber: "JB-004", day: "Wednesday", hours: 4, description: "Rampung revisi form input", weekStart: BASE_WEEK_START },
+            { id: "t10", memberId: "m3", jobNumber: "JB-003", day: "Monday", hours: 7, description: "Menemukan 4 critical leak di checkout", weekStart: BASE_WEEK_START },
+            { id: "t11", memberId: "m3", jobNumber: "JB-003", day: "Wednesday", hours: 8, description: "Selesai regression test suite", weekStart: BASE_WEEK_START },
+            { id: "t12", memberId: "m3", jobNumber: "JB-003", day: "Friday", hours: 10, description: "Laporan QA dikirim ke tim Dev (Lembur +2j)", weekStart: BASE_WEEK_START },
+            { id: "t13", memberId: "m2", jobNumber: "JB-004", day: "Monday", hours: 7, description: "HR portal week 2 progress", weekStart: NEXT_WEEK_START }
+        ];
+
+        let state = {
+            members: [],
+            projects: [],
+            allocations: [],
+            timesheets: [],
+            activeRole: "Manager",
+            currentView: "dashboard",
+            currentWeekOffset: 0,
+            projectPipelineFilter: "ongoing"
+        };
+
+        const DAYS_OF_WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+        const DAY_TRANSLATIONS = {
+            Monday: "Senin", Tuesday: "Selasa", Wednesday: "Rabu", Thursday: "Kamis", Friday: "Jumat", Saturday: "Sabtu", Sunday: "Minggu"
+        };
+
+        let mainChartInstance = null;
+
+        // ================= WEEK HELPERS =================
+        function getWeekStartForOffset(offset) {
+            const [y, m, d] = BASE_WEEK_START.split('-').map(Number);
+            const date = new Date(y, m - 1, d + offset * 7);
+            const yy = date.getFullYear();
+            const mm = String(date.getMonth() + 1).padStart(2, '0');
+            const dd = String(date.getDate()).padStart(2, '0');
+            return `${yy}-${mm}-${dd}`;
+        }
+
+        function getActiveWeekStart() {
+            return getWeekStartForOffset(state.currentWeekOffset);
+        }
+
+        function filterByActiveWeek(items) {
+            const week = getActiveWeekStart();
+            return items.filter(i => (i.weekStart || BASE_WEEK_START) === week);
+        }
+
+        function getActiveAllocations() {
+            return filterByActiveWeek(state.allocations);
+        }
+
+        function getActiveTimesheets() {
+            return filterByActiveWeek(state.timesheets);
+        }
+
+        function migrateJob(job) {
+            const hasActivity = state.allocations.some(a => a.jobNumber === job.jobNumber)
+                || state.timesheets.some(t => t.jobNumber === job.jobNumber);
+            return {
+                ...job,
+                status: job.status || (hasActivity ? 'ongoing' : 'upcoming'),
+                startDate: job.startDate || '',
+                endDate: job.endDate || ''
+            };
+        }
+
+        // ================= INITIAL LOAD =================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            initForms();
+            switchView(state.currentView);
+            setRole(state.activeRole, false); // Switch role silently on launch
+            renderAll();
+        });
+
+        function loadState() {
+            state.members = JSON.parse(localStorage.getItem('wp_members')) || [...DEFAULT_MEMBERS];
+            const rawProjects = JSON.parse(localStorage.getItem('wp_projects')) || [...DEFAULT_JOBS];
+            const rawAllocations = JSON.parse(localStorage.getItem('wp_allocations')) || [...DEFAULT_ALLOCATIONS];
+            const rawTimesheets = JSON.parse(localStorage.getItem('wp_timesheets')) || [...DEFAULT_TIMESHEETS];
+
+            state.allocations = rawAllocations.map(a => ({ weekStart: BASE_WEEK_START, ...a }));
+            state.timesheets = rawTimesheets.map(t => ({ weekStart: BASE_WEEK_START, ...t }));
+            state.projects = rawProjects;
+            state.activeRole = localStorage.getItem('wp_role') || "Manager";
+            state.currentView = localStorage.getItem('wp_view') || "dashboard";
+            state.currentWeekOffset = parseInt(localStorage.getItem('wp_week_offset')) || 0;
+            state.projectPipelineFilter = localStorage.getItem('wp_pipeline_filter') || "ongoing";
+
+            state.projects = state.projects.map(migrateJob);
+            updateWeekDisplay();
+        }
+
+        function saveState() {
+            localStorage.setItem('wp_members', JSON.stringify(state.members));
+            localStorage.setItem('wp_projects', JSON.stringify(state.projects));
+            localStorage.setItem('wp_allocations', JSON.stringify(state.allocations));
+            localStorage.setItem('wp_timesheets', JSON.stringify(state.timesheets));
+            localStorage.setItem('wp_role', state.activeRole);
+            localStorage.setItem('wp_view', state.currentView);
+            localStorage.setItem('wp_week_offset', state.currentWeekOffset);
+            localStorage.setItem('wp_pipeline_filter', state.projectPipelineFilter);
+        }
+
+        // Helper to find Job details by job number
+        function findJob(jobNumber) {
+            return state.projects.find(j => j.jobNumber === jobNumber);
+        }
+
+        // Beautiful Helper to render job identity details dynamically
+        function getJobCardHtml(jobNumber) {
+            const job = findJob(jobNumber);
+            if (!job) {
+                return `
+                    <div class="text-left text-rose-500 italic text-xs">
+                        ⚠️ Job [${jobNumber}] tidak ditemukan
+                    </div>
+                `;
+            }
+            return `
+                <div class="text-left leading-snug">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="bg-indigo-100 text-indigo-900 text-[10px] font-black px-1.5 py-0.5 rounded tracking-wide uppercase">${job.jobNumber}</span>
+                        <span class="text-[10px] font-semibold bg-slate-100 px-1.5 py-0.5 rounded text-slate-500 max-w-[130px] truncate" title="${job.clientName}">${job.clientName}</span>
+                    </div>
+                    <div class="font-bold text-slate-700 text-sm mt-1 truncate max-w-[200px]" title="${job.jobName}">${job.jobName}</div>
+                    <div class="text-[10px] text-slate-400 font-semibold truncate max-w-[200px]" title="${job.parentJob}">${job.parentJob}</div>
+                </div>
+            `;
+        }
+
+        // ================= ALERTS & TOASTS SYSTEM =================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bgStyle = 'bg-slate-900 border-slate-850 text-white';
+            let icon = 'ℹ️';
+            if (type === 'success') {
+                bgStyle = 'bg-emerald-900 border-emerald-800 text-emerald-100';
+                icon = '✅';
+            } else if (type === 'error') {
+                bgStyle = 'bg-rose-900 border-rose-800 text-rose-100';
+                icon = '⚠️';
+            } else if (type === 'warning') {
+                bgStyle = 'bg-amber-900 border-amber-800 text-amber-100';
+                icon = '🔥';
+            }
+
+            toast.className = `flex items-center gap-3 px-4 py-3 rounded-xl border shadow-lg text-xs font-semibold ${bgStyle} transform translate-y-5 opacity-0 transition-all duration-300 max-w-sm z-50`;
+            toast.innerHTML = `<span>${icon}</span> <div class="flex-1">${message}</div>`;
+            
+            container.appendChild(toast);
+            
+            // Animation Trigger
+            setTimeout(() => {
+                toast.classList.remove('translate-y-5', 'opacity-0');
+            }, 50);
+
+            // Hide & Remove after 3.5s
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3500);
+        }
+
+        // ================= CUSTOM DIALOG MODAL =================
+        function openConfirmationModal(title, msg, onConfirm, icon = '⚠️') {
+            const modal = document.getElementById('custom-modal');
+            const mTitle = document.getElementById('modal-title');
+            const mMsg = document.getElementById('modal-message');
+            const mIcon = document.getElementById('modal-icon');
+            const cancelBtn = document.getElementById('modal-cancel-btn');
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+
+            mTitle.innerText = title;
+            mMsg.innerText = msg;
+            mIcon.innerText = icon;
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.add('opacity-100');
+                modal.firstElementChild.classList.remove('scale-95');
+                modal.firstElementChild.classList.add('scale-100');
+            }, 50);
+
+            const cleanConfirm = confirmBtn.cloneNode(true);
+            confirmBtn.parentNode.replaceChild(cleanConfirm, confirmBtn);
+
+            const closeModal = () => {
+                modal.classList.remove('opacity-100');
+                modal.firstElementChild.classList.remove('scale-100');
+                modal.firstElementChild.classList.add('scale-95');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300);
+            };
+
+            cancelBtn.onclick = closeModal;
+            cleanConfirm.onclick = () => {
+                onConfirm();
+                closeModal();
+            };
+        }
+
+        // ================= NAVIGATION HANDLERS =================
+        function switchView(viewId) {
+            state.currentView = viewId;
+            saveState();
+            
+            // Hide all views
+            ['dashboard', 'projects', 'planner', 'timesheet', 'team'].forEach(id => {
+                document.getElementById(`view-${id}`).classList.add('hidden');
+                
+                // Reset sidebar buttons active style
+                const btn = document.getElementById(`nav-${id}`);
+                if (btn) {
+                    btn.className = "w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer";
+                }
+            });
+
+            // Show target view
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+            
+            // Highlight active sidebar button
+            const activeBtn = document.getElementById(`nav-${viewId}`);
+            if (activeBtn) {
+                activeBtn.className = "w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all bg-indigo-600 text-white shadow-md cursor-pointer";
+            }
+
+            // Update header title context
+            const hTitle = document.getElementById('header-title');
+            const hSubtitle = document.getElementById('header-subtitle');
+
+            if (viewId === 'dashboard') {
+                hTitle.innerText = "Dashboard Analitik Kerja";
+                hSubtitle.innerText = "Overview & Statistics";
+            } else if (viewId === 'projects') {
+                hTitle.innerText = "Project Management Workload";
+                hSubtitle.innerText = "Pipeline · Ongoing & Upcoming";
+            } else if (viewId === 'planner') {
+                hTitle.innerText = "Workload Planner Panel";
+                hSubtitle.innerText = "Manager Planning Mode";
+            } else if (viewId === 'timesheet') {
+                hTitle.innerText = "Timesheet Input Center";
+                hSubtitle.innerText = "Employee Portal";
+                renderTimesheetPortal();
+            } else if (viewId === 'team') {
+                hTitle.innerText = "Team & Jobs Directory";
+                hSubtitle.innerText = "Configuration Management";
+            }
+
+            // Collapse sidebar menu on mobile after click
+            if (window.innerWidth < 768) {
+                const nav = document.getElementById('sidebar-nav');
+                nav.classList.add('hidden');
+            }
+
+            renderAll();
+        }
+
+        function toggleMobileSidebar() {
+            const nav = document.getElementById('sidebar-nav');
+            nav.classList.toggle('hidden');
+        }
+
+        function setRole(role, notify = true) {
+            state.activeRole = role;
+            const mBtn = document.getElementById('role-btn-manager');
+            const eBtn = document.getElementById('role-btn-employee');
+
+            if (role === 'Manager') {
+                mBtn.className = "flex-1 py-1 text-xs font-bold rounded transition-colors bg-indigo-600 text-white cursor-pointer";
+                eBtn.className = "flex-1 py-1 text-xs font-bold rounded transition-colors text-slate-400 hover:bg-slate-800 cursor-pointer";
+                if (notify) showToast("Berhasil beralih ke: Mode Manager", 'success');
+            } else {
+                mBtn.className = "flex-1 py-1 text-xs font-bold rounded transition-colors text-slate-400 hover:bg-slate-800 cursor-pointer";
+                eBtn.className = "flex-1 py-1 text-xs font-bold rounded transition-colors bg-emerald-600 text-white cursor-pointer";
+                if (notify) showToast("Berhasil beralih ke: Mode Staff", 'success');
+            }
+            saveState();
+        }
+
+        function changeWeek(direction) {
+            state.currentWeekOffset += direction;
+            saveState();
+            updateWeekDisplay();
+            showToast(`Membuka fokus data pekan yang dipilih.`, 'success');
+            renderAll();
+        }
+
+        function updateWeekDisplay() {
+            const weekDisplay = document.getElementById('week-display-range');
+            const startStr = getWeekStartForOffset(state.currentWeekOffset);
+            const [y, m, d] = startStr.split('-').map(Number);
+            const endDate = new Date(y, m - 1, d + 6);
+            const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const startLabel = `${String(d).padStart(2,'0')} ${months[m-1]}`;
+            const endLabel = `${String(endDate.getDate()).padStart(2,'0')} ${months[endDate.getMonth()]} ${endDate.getFullYear()}`;
+            weekDisplay.innerText = `${startLabel} - ${endLabel}`;
+        }
+
+        // ================= RESET TO DEFAULT DEMO DATA =================
+        function triggerResetDemo() {
+            openConfirmationModal(
+                "Reset Simulasi Kerja?",
+                "Apakah Anda bersedia memulihkan semua data, alokasi kerja, dan input timesheet ke kondisi demo awal? Data buatan Anda saat ini akan dihapus.",
+                () => {
+                    localStorage.clear();
+                    loadState();
+                    showToast("Simulasi berhasil dipulihkan ke data default!", "success");
+                    renderAll();
+                    if (state.currentView === 'timesheet') {
+                        renderTimesheetPortal();
+                    }
+                },
+                "🔄"
+            );
+        }
+
+        // ================= DYNAMIC DATA RENDERING =================
+        function renderAll() {
+            populatePlannerDropdowns();
+            renderDashboardKPIs();
+            renderDashboardProjectWidgets();
+            renderDashboardSummaryTable();
+            renderDashboardAlerts();
+            renderProjectPipeline();
+            renderPlannerWeeklyGrid();
+            renderTeamAndProjectsView();
+            updateDashboardChart();
+            renderMasterTimesheetGrid();
+        }
+
+        // ================= PROJECT MANAGEMENT WORKLOAD =================
+        function resolveProjectStatus(job) {
+            if (job.status === 'completed') return 'completed';
+
+            const hasActivity = state.allocations.some(a => a.jobNumber === job.jobNumber)
+                || state.timesheets.some(t => t.jobNumber === job.jobNumber);
+
+            const today = new Date('2026-06-10');
+            if (job.startDate && new Date(job.startDate) > today) return 'upcoming';
+            if (hasActivity || job.status === 'ongoing') return 'ongoing';
+            return job.status || 'upcoming';
+        }
+
+        function getProjectStats(jobNumber) {
+            const planned = getActiveAllocations()
+                .filter(a => a.jobNumber === jobNumber)
+                .reduce((s, a) => s + a.hours, 0);
+            const actual = getActiveTimesheets()
+                .filter(t => t.jobNumber === jobNumber)
+                .reduce((s, t) => s + t.hours, 0);
+            const members = [...new Set(
+                getActiveAllocations().filter(a => a.jobNumber === jobNumber).map(a => a.memberId)
+            )];
+            const progress = planned > 0 ? Math.min(100, Math.round((actual / planned) * 100)) : 0;
+            return { planned, actual, members, progress };
+        }
+
+        function promoteJobToOngoing(jobNumber) {
+            const job = findJob(jobNumber);
+            if (job && job.status === 'upcoming') {
+                job.status = 'ongoing';
+            }
+        }
+
+        function filterProjects(status) {
+            state.projectPipelineFilter = status;
+            saveState();
+            renderProjectPipeline();
+        }
+
+        function goToPlannerForJob(jobNumber) {
+            switchView('planner');
+            const select = document.getElementById('plan-project-select');
+            if (select) select.value = jobNumber;
+            showToast(`Siap alokasi workload untuk ${jobNumber}`, 'success');
+        }
+
+        function renderDashboardProjectWidgets() {
+            const ongoing = state.projects.filter(j => resolveProjectStatus(j) === 'ongoing');
+            const upcoming = state.projects.filter(j => resolveProjectStatus(j) === 'upcoming');
+
+            const ongoingCount = document.getElementById('dash-ongoing-count');
+            const upcomingCount = document.getElementById('dash-upcoming-count');
+            const ongoingList = document.getElementById('dash-ongoing-list');
+            const upcomingList = document.getElementById('dash-upcoming-list');
+
+            if (ongoingCount) ongoingCount.innerText = ongoing.length;
+            if (upcomingCount) upcomingCount.innerText = upcoming.length;
+            if (ongoingList) ongoingList.innerText = ongoing.map(j => j.jobNumber).join(', ') || '-';
+            if (upcomingList) upcomingList.innerText = upcoming.map(j => j.jobNumber).join(', ') || '-';
+        }
+
+        function renderProjectPipeline() {
+            const container = document.getElementById('project-pipeline-list');
+            if (!container) return;
+
+            const filter = state.projectPipelineFilter || 'ongoing';
+            ['ongoing', 'upcoming', 'completed', 'all'].forEach(f => {
+                const btn = document.getElementById(`filter-${f}`);
+                if (!btn) return;
+                if (f === filter) {
+                    btn.className = f === 'ongoing'
+                        ? 'px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-colors cursor-pointer'
+                        : f === 'upcoming'
+                        ? 'px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-colors cursor-pointer'
+                        : 'px-4 py-2 rounded-lg text-xs font-bold bg-slate-800 text-white transition-colors cursor-pointer';
+                } else {
+                    btn.className = 'px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer';
+                }
+            });
+
+            const ongoingJobs = state.projects.filter(j => resolveProjectStatus(j) === 'ongoing');
+            const upcomingJobs = state.projects.filter(j => resolveProjectStatus(j) === 'upcoming');
+            const completedJobs = state.projects.filter(j => resolveProjectStatus(j) === 'completed');
+
+            const kpiOngoing = document.getElementById('pipeline-kpi-ongoing');
+            const kpiUpcoming = document.getElementById('pipeline-kpi-upcoming');
+            const kpiPlanned = document.getElementById('pipeline-kpi-planned');
+            const kpiActual = document.getElementById('pipeline-kpi-actual');
+            if (kpiOngoing) kpiOngoing.innerText = ongoingJobs.length;
+            if (kpiUpcoming) kpiUpcoming.innerText = upcomingJobs.length;
+            if (kpiPlanned) kpiPlanned.innerText = `${getAggregatedData().totalPlanned}j`;
+            if (kpiActual) kpiActual.innerText = `${getAggregatedData().totalActual}j`;
+
+            let jobsToShow = state.projects;
+            if (filter === 'ongoing') jobsToShow = ongoingJobs;
+            else if (filter === 'upcoming') jobsToShow = upcomingJobs;
+            else if (filter === 'completed') jobsToShow = completedJobs;
+
+            container.innerHTML = '';
+
+            if (jobsToShow.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white p-10 rounded-2xl border border-slate-100 text-center text-slate-400">
+                        <span class="text-3xl block mb-2">📁</span>
+                        <p class="text-sm font-semibold">Tidak ada project dalam kategori ini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            jobsToShow.forEach(job => {
+                const status = resolveProjectStatus(job);
+                const stats = getProjectStats(job.jobNumber);
+                const statusColors = {
+                    ongoing: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                    upcoming: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+                    completed: 'bg-slate-100 text-slate-600 border-slate-200'
+                };
+                const memberNames = stats.members.map(id => {
+                    const m = state.members.find(mem => mem.id === id);
+                    return m ? m.name.split(' ')[0] : id;
+                }).join(', ') || 'Belum di-assign';
+
+                const card = document.createElement('div');
+                card.className = `bg-white p-6 rounded-2xl border shadow-sm ${status === 'ongoing' ? 'border-emerald-100' : status === 'upcoming' ? 'border-indigo-100' : 'border-slate-100'}`;
+                card.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap mb-2">
+                                <span class="bg-indigo-100 text-indigo-900 text-[10px] font-black px-2 py-0.5 rounded uppercase">${job.jobNumber}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusColors[status] || statusColors.upcoming}">${status.toUpperCase()}</span>
+                            </div>
+                            <h4 class="font-bold text-slate-800 text-lg">${job.jobName}</h4>
+                            <p class="text-xs text-slate-500 mt-0.5">${job.clientName} · ${job.parentJob}</p>
+                            ${stats.planned > 0 ? `
+                                <div class="mt-3">
+                                    <div class="flex justify-between text-[10px] font-semibold text-slate-500 mb-1">
+                                        <span>Progress Pekan Ini</span>
+                                        <span>${stats.progress}%</span>
+                                    </div>
+                                    <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full bg-emerald-500 rounded-full transition-all" style="width: ${stats.progress}%"></div>
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 mt-1">Plan ${stats.planned}j · Aktual ${stats.actual}j</p>
+                                </div>
+                            ` : `<p class="text-xs text-slate-400 mt-2 italic">Belum ada alokasi pekan ini</p>`}
+                            <div class="flex flex-wrap gap-3 mt-3 text-[10px] text-slate-500">
+                                ${job.startDate ? `<span>Mulai: ${job.startDate}</span>` : ''}
+                                ${job.endDate ? `<span>Target: ${job.endDate}</span>` : ''}
+                                <span>Tim: ${memberNames}</span>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 shrink-0">
+                            <button onclick="goToPlannerForJob('${job.jobNumber}')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors cursor-pointer">
+                                Plot Workload
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // FUNCTION TO RENDER MASTER DAILY TIMESHEET & OVERTIME GRID FOR ALL EMPLOYEES
+        function renderMasterTimesheetGrid() {
+            const tbody = document.getElementById('master-timesheet-grid-rows');
+            if (!tbody) return;
+            tbody.innerHTML = "";
+
+            const { dailyStats } = getAggregatedData();
+
+            if (state.members.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="10" class="py-10 text-center text-sm text-slate-400 italic">
+                            Belum ada karyawan terdaftar untuk ditampilkan dalam matriks jam kerja.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            state.members.forEach(member => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/50 transition-colors";
+
+                let daysHtml = "";
+                let totalActualWeek = 0;
+                let totalOvertimeWeek = 0;
+
+                DAYS_OF_WEEK.forEach(day => {
+                    const dayData = dailyStats[member.id]?.[day] || { planned: 0, actual: 0 };
+                    totalActualWeek += dayData.actual;
+                    
+                    let overtime = 0;
+                    if (dayData.actual > dayData.planned && dayData.planned > 0) {
+                        overtime = dayData.actual - dayData.planned;
+                        totalOvertimeWeek += overtime;
+                    }
+
+                    if (dayData.actual > 0) {
+                        if (overtime > 0) {
+                            daysHtml += `
+                                <td class="py-4 px-2 text-center">
+                                    <div class="inline-block px-2 py-1 rounded-lg bg-rose-50 border border-rose-100 shadow-2xs">
+                                        <span class="font-black text-rose-700 block text-xs">${dayData.actual}j</span>
+                                        <span class="text-[9px] text-rose-500 font-bold block">Lembur +${overtime}j</span>
+                                    </div>
+                                </td>
+                            `;
+                        } else {
+                            daysHtml += `
+                                <td class="py-4 px-2 text-center">
+                                    <div class="inline-block px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-100 shadow-2xs">
+                                        <span class="font-bold text-emerald-700 block text-xs">${dayData.actual}j</span>
+                                        <span class="text-[9px] text-slate-400 block">Plan: ${dayData.planned}j</span>
+                                    </div>
+                                </td>
+                            `;
+                        }
+                    } else {
+                        daysHtml += `
+                            <td class="py-4 px-2 text-center text-slate-300">-</td>
+                        `;
+                    }
+                });
+
+                tr.innerHTML = `
+                    <td class="py-4 px-6 border-r border-slate-100 bg-white">
+                        <div class="font-bold text-slate-800 leading-tight">${member.name}</div>
+                        <div class="text-[10px] text-slate-400 font-semibold mt-0.5">${member.role}</div>
+                    </td>
+                    ${daysHtml}
+                    <td class="py-4 px-4 text-center font-black bg-slate-50 text-slate-700 border-l border-slate-100">${totalActualWeek} Jam</td>
+                    <td class="py-4 px-4 text-center font-black ${totalOvertimeWeek > 0 ? 'bg-rose-50 text-rose-600' : 'bg-slate-50 text-slate-400'} border-l border-slate-100">
+                        ${totalOvertimeWeek > 0 ? `🔥 ${totalOvertimeWeek} Jam` : '-'}
+                    </td>
+                `;
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 1. POPULATE SELECT DROPDOWNS
+        function populatePlannerDropdowns() {
+            // Member Select for Planner Form
+            const pMemberSelect = document.getElementById('plan-member-select');
+            pMemberSelect.innerHTML = "";
+            state.members.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.id;
+                opt.textContent = m.name;
+                pMemberSelect.appendChild(opt);
+            });
+
+            // Job/Project Select for Planner Form
+            const pProjSelect = document.getElementById('plan-project-select');
+            pProjSelect.innerHTML = "";
+            state.projects.forEach(job => {
+                const opt = document.createElement('option');
+                opt.value = job.jobNumber;
+                opt.textContent = `[${job.jobNumber}] ${job.clientName} - ${job.jobName}`;
+                pProjSelect.appendChild(opt);
+            });
+
+            // Timesheet Staff Picker
+            const tStaffPicker = document.getElementById('timesheet-staff-picker');
+            const currentStaffSelected = tStaffPicker.value;
+            tStaffPicker.innerHTML = "";
+            state.members.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.id;
+                opt.textContent = m.name;
+                if (m.id === currentStaffSelected) opt.selected = true;
+                tStaffPicker.appendChild(opt);
+            });
+        }
+
+        // 2. DASHBOARD KPI WIDGETS CALCULATOR
+        function getAggregatedData() {
+            let totalPlanned = 0;
+            let totalActual = 0;
+            let totalOvertime = 0;
+            let totalCapacity = 0;
+
+            const dailyStats = {}; // { memberId: { Monday: { planned: 0, actual: 0 } } }
+
+            state.members.forEach(m => {
+                dailyStats[m.id] = {};
+                DAYS_OF_WEEK.forEach(d => {
+                    dailyStats[m.id][d] = { planned: 0, actual: 0 };
+                });
+                totalCapacity += m.dailyCapacity * 5; // standard 5 working days capacity
+            });
+
+            getActiveAllocations().forEach(alloc => {
+                if (dailyStats[alloc.memberId] && dailyStats[alloc.memberId][alloc.day]) {
+                    dailyStats[alloc.memberId][alloc.day].planned += alloc.hours;
+                    totalPlanned += alloc.hours;
+                }
+            });
+
+            getActiveTimesheets().forEach(ts => {
+                if (dailyStats[ts.memberId] && dailyStats[ts.memberId][ts.day]) {
+                    dailyStats[ts.memberId][ts.day].actual += ts.hours;
+                    totalActual += ts.hours;
+                }
+            });
+
+            // Calculate overtime on a daily, individual basis
+            Object.keys(dailyStats).forEach(memberId => {
+                DAYS_OF_WEEK.forEach(day => {
+                    const stats = dailyStats[memberId][day];
+                    if (stats.actual > stats.planned) {
+                        totalOvertime += (stats.actual - stats.planned);
+                    }
+                });
+            });
+
+            const avgUtilization = totalCapacity > 0 ? Math.round((totalActual / totalCapacity) * 100) : 0;
+
+            return { totalPlanned, totalActual, totalOvertime, avgUtilization, dailyStats };
+        }
+
+        function renderDashboardKPIs() {
+            const data = getAggregatedData();
+            document.getElementById('kpi-total-planned').innerText = `${data.totalPlanned} Jam`;
+            document.getElementById('kpi-total-actual').innerText = `${data.totalActual} Jam`;
+            document.getElementById('kpi-total-overtime').innerText = `${data.totalOvertime} Jam`;
+            document.getElementById('kpi-avg-utilization').innerText = `${data.avgUtilization}%`;
+        }
+
+        // 3. DASHBOARD SUMMARY TABLE
+        function renderDashboardSummaryTable() {
+            const tbody = document.getElementById('dashboard-summary-rows');
+            tbody.innerHTML = "";
+
+            const { dailyStats } = getAggregatedData();
+
+            state.members.forEach(member => {
+                let totalMemberPlanned = 0;
+                let totalMemberActual = 0;
+                let totalOvertimeHours = 0;
+
+                DAYS_OF_WEEK.forEach(day => {
+                    const dayData = dailyStats[member.id]?.[day] || { planned: 0, actual: 0 };
+                    totalMemberPlanned += dayData.planned;
+                    totalMemberActual += dayData.actual;
+                    if (dayData.actual > dayData.planned) {
+                        totalOvertimeHours += (dayData.actual - dayData.planned);
+                    }
+                });
+
+                const maxCapacityWeek = member.dailyCapacity * 5; 
+                let utilizationRate = maxCapacityWeek > 0 ? Math.round((totalMemberActual / maxCapacityWeek) * 100) : 0;
+
+                let statusBadge = "";
+                if (totalOvertimeHours > 0) {
+                    statusBadge = `<span class="bg-rose-100 text-rose-700 font-bold px-2.5 py-1 rounded-full text-xs shrink-0 inline-block">⚠️ Lembur +${totalOvertimeHours} Jam</span>`;
+                } else if (totalMemberActual === totalMemberPlanned && totalMemberPlanned > 0) {
+                    statusBadge = `<span class="bg-emerald-100 text-emerald-700 font-medium px-2.5 py-1 rounded-full text-xs shrink-0 inline-block">✅ Sesuai Target</span>`;
+                } else if (totalMemberPlanned > 0 && totalMemberActual < totalMemberPlanned) {
+                    statusBadge = `<span class="bg-amber-100 text-amber-700 font-medium px-2.5 py-1 rounded-full text-xs shrink-0 inline-block">📉 Di bawah Plan</span>`;
+                } else {
+                    statusBadge = `<span class="bg-slate-100 text-slate-500 px-2.5 py-1 rounded-full text-xs shrink-0 inline-block">Belum ada Alokasi</span>`;
+                }
+
+                let utilizationColor = "text-slate-700";
+                if (utilizationRate > 110) utilizationColor = "text-rose-600 font-black";
+                else if (utilizationRate >= 90) utilizationColor = "text-emerald-600 font-bold";
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/50 transition-colors";
+                tr.innerHTML = `
+                    <td class="py-4 px-6">
+                        <div class="font-bold text-slate-700">${member.name}</div>
+                        <div class="text-slate-400 text-[10px] mt-0.5">${member.role}</div>
+                    </td>
+                    <td class="py-4 px-6 text-center text-slate-600 font-medium">${totalMemberPlanned} Jam</td>
+                    <td class="py-4 px-6 text-center text-indigo-900 font-black">${totalMemberActual} Jam</td>
+                    <td class="py-4 px-6 text-center text-slate-500">${maxCapacityWeek} Jam</td>
+                    <td class="py-4 px-6 text-center">${statusBadge}</td>
+                    <td class="py-4 px-6 text-center">
+                        <span class="${utilizationColor}">${utilizationRate}%</span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 4. RADAR PERINGATAN BEBAN KERJA (NOTIFICATION LIST)
+        function renderDashboardAlerts() {
+            const alertList = document.getElementById('dashboard-alerts-list');
+            alertList.innerHTML = "";
+
+            const { dailyStats } = getAggregatedData();
+            let alertCount = 0;
+
+            state.members.forEach(member => {
+                DAYS_OF_WEEK.forEach(day => {
+                    const stats = dailyStats[member.id]?.[day] || { planned: 0, actual: 0 };
+                    
+                    // Case 1: Overtime / Lembur (Actual > Planned)
+                    if (stats.actual > stats.planned && stats.planned > 0) {
+                        alertCount++;
+                        const diff = stats.actual - stats.planned;
+                        const alertItem = document.createElement('div');
+                        alertItem.className = "p-3 rounded-xl bg-rose-50 border border-rose-100 text-xs text-rose-900 shadow-xs";
+                        alertItem.innerHTML = `
+                            <div class="flex items-center gap-2 font-bold text-rose-800">
+                                <span>🔥</span> Terdeteksi Overtime (Lembur)
+                            </div>
+                            <p class="mt-1"><b>${member.name}</b> bekerja selama <b>${stats.actual} jam</b> (rencana awal <b>${stats.planned} jam</b>) pada hari <b>${DAY_TRANSLATIONS[day]}</b> (Kelebihan ${diff} Jam).</p>
+                        `;
+                        alertList.appendChild(alertItem);
+                    }
+
+                    // Case 2: Overload Planning (Planned > Capacity Limit)
+                    if (stats.planned > member.dailyCapacity) {
+                        alertCount++;
+                        const alertItem = document.createElement('div');
+                        alertItem.className = "p-3 rounded-xl bg-amber-50 border border-amber-100 text-xs text-amber-900 shadow-xs";
+                        alertItem.innerHTML = `
+                            <div class="flex items-center gap-2 font-bold text-amber-800">
+                                <span>⚠️</span> Over-Allocation (Plotting Berlebih)
+                            </div>
+                            <p class="mt-1">Manager mengalokasikan <b>${stats.planned} jam</b> kerja untuk <b>${member.name}</b> hari <b>${DAY_TRANSLATIONS[day]}</b> (Kapasitas normal harian: ${member.dailyCapacity} Jam).</p>
+                        `;
+                        alertList.appendChild(alertItem);
+                    }
+                });
+            });
+
+            if (alertCount === 0) {
+                alertList.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-full text-slate-400 py-10">
+                        <span class="text-3xl mb-1">🎉</span>
+                        <p class="text-xs font-semibold">Tidak ada peringatan.</p>
+                        <p class="text-[10px] text-slate-400">Beban kerja dan jam aktual tim stabil.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 5. UPDATE CHART (PLAN VS ACTUAL)
+        function updateDashboardChart() {
+            const ctx = document.getElementById('overtimeMainChart').getContext('2d');
+            
+            const labels = DAYS_OF_WEEK.map(d => DAY_TRANSLATIONS[d]);
+            const planSeries = Array(7).fill(0);
+            const actualSeries = Array(7).fill(0);
+
+            // Fetch daily totals
+            getActiveAllocations().forEach(alloc => {
+                const index = DAYS_OF_WEEK.indexOf(alloc.day);
+                if (index !== -1) planSeries[index] += alloc.hours;
+            });
+
+            getActiveTimesheets().forEach(ts => {
+                const index = DAYS_OF_WEEK.indexOf(ts.day);
+                if (index !== -1) actualSeries[index] += ts.hours;
+            });
+
+            if (mainChartInstance) {
+                mainChartInstance.destroy();
+            }
+
+            mainChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Direncanakan (Planned)',
+                            data: planSeries,
+                            backgroundColor: 'rgba(79, 70, 229, 0.85)', // Indigo 600
+                            borderColor: '#4f46e5',
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            barThickness: 16,
+                        },
+                        {
+                            label: 'Jam Aktual (Timesheet)',
+                            data: actualSeries,
+                            backgroundColor: 'rgba(16, 185, 129, 0.85)', // Emerald 500
+                            borderColor: '#10b981',
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            barThickness: 16,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'sans-serif', size: 11, weight: 'bold' }, color: '#64748b' }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { family: 'sans-serif', size: 10 }, color: '#94a3b8' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ================= WORKLOAD PLANNER LOGIC =================
+        function initForms() {
+            // Plan Form submit
+            document.getElementById('plan-add-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                if (state.activeRole !== 'Manager') {
+                    showToast("Maaf! Hanya Role Manager yang bisa merubah / membuat perencanaan.", "error");
+                    return;
+                }
+
+                const memberId = document.getElementById('plan-member-select').value;
+                const jobNumber = document.getElementById('plan-project-select').value;
+                const day = document.getElementById('plan-day-select').value;
+                const description = document.getElementById('plan-desc-input').value;
+                const hours = parseInt(document.getElementById('plan-hours-input').value);
+
+                if (!memberId || !jobNumber) {
+                    showToast("Mohon daftarkan anggota tim & job terlebih dahulu di tab Konfigurasi.", "error");
+                    return;
+                }
+
+                const weekStart = getActiveWeekStart();
+                const existingIndex = state.allocations.findIndex(
+                    a => a.memberId === memberId && a.jobNumber === jobNumber && a.day === day
+                        && (a.weekStart || BASE_WEEK_START) === weekStart
+                );
+
+                if (existingIndex !== -1) {
+                    state.allocations[existingIndex].hours += hours;
+                    if (description) state.allocations[existingIndex].description = description;
+                } else {
+                    state.allocations.push({
+                        id: `a_${Date.now()}`,
+                        memberId, jobNumber, day, hours,
+                        description: description || "Plotting kerja manajer",
+                        weekStart
+                    });
+                }
+
+                promoteJobToOngoing(jobNumber);
+
+                showToast(`Berhasil mengalokasikan ${hours} jam pada Job ${jobNumber} untuk ${getDayTranslation(day)}.`, 'success');
+                document.getElementById('plan-hours-input').value = "";
+                document.getElementById('plan-desc-input').value = "";
+                saveState();
+                renderAll();
+            });
+
+            // Add Member Form
+            document.getElementById('add-member-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('member-name-input').value;
+                const cap = parseInt(document.getElementById('member-capacity-input').value) || 8;
+
+                state.members.push({
+                    id: `m_${Date.now()}`,
+                    name: name,
+                    dailyCapacity: cap,
+                    role: "Team Member"
+                });
+
+                document.getElementById('member-name-input').value = "";
+                document.getElementById('member-capacity-input').value = "";
+                showToast(`Anggota tim ${name} berhasil ditambahkan.`, 'success');
+                saveState();
+                renderAll();
+            });
+
+            // Add Project (Refactored to Job) Form
+            document.getElementById('add-project-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const jobNumber = document.getElementById('job-number-input').value.trim();
+                const clientName = document.getElementById('client-name-input').value.trim();
+                const parentJob = document.getElementById('parent-job-input').value.trim();
+                const jobName = document.getElementById('job-name-input').value.trim();
+                const status = document.getElementById('job-status-input').value;
+                const startDate = document.getElementById('job-start-input').value;
+                const endDate = document.getElementById('job-end-input').value;
+
+                const existing = state.projects.find(p => p.jobNumber === jobNumber);
+                if (existing) {
+                    showToast(`Nomor Job ${jobNumber} sudah terdaftar!`, "error");
+                    return;
+                }
+
+                state.projects.push({
+                    jobNumber, clientName, parentJob, jobName, status, startDate, endDate
+                });
+
+                document.getElementById('job-number-input').value = "";
+                document.getElementById('client-name-input').value = "";
+                document.getElementById('parent-job-input').value = "";
+                document.getElementById('job-name-input').value = "";
+                document.getElementById('job-status-input').value = "upcoming";
+                document.getElementById('job-start-input').value = "";
+                document.getElementById('job-end-input').value = "";
+
+                showToast(`Job ${jobNumber} (${jobName}) berhasil didaftarkan.`, 'success');
+                saveState();
+                renderAll();
+            });
+        }
+
+        function getDayTranslation(day) {
+            return DAY_TRANSLATIONS[day] || day;
+        }
+
+        // RENDER PLANNER WEEKLY MATRIX GRID
+        function renderPlannerWeeklyGrid() {
+            const tbody = document.getElementById('planner-grid-rows');
+            tbody.innerHTML = "";
+
+            if (state.members.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="10" class="py-10 text-center text-sm text-slate-400 italic">
+                            Belum ada anggota tim terdaftar. Silakan buat di menu <b>Team & Jobs Directory</b>.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            state.members.forEach(member => {
+                const memberAllocations = getActiveAllocations().filter(a => a.memberId === member.id);
+                const allocatedJobs = [...new Set(memberAllocations.map(a => a.jobNumber))];
+
+                if (allocatedJobs.length === 0) {
+                    const tr = document.createElement('tr');
+                    tr.className = "bg-slate-50/20 hover:bg-slate-50/50 transition-colors";
+                    tr.innerHTML = `
+                        <td class="py-4 px-6 border-r border-slate-100">
+                            <span class="font-bold text-slate-800">${member.name}</span>
+                            <span class="block text-[10px] text-slate-400 font-medium">Kapasitas: ${member.dailyCapacity}j/hari</span>
+                        </td>
+                        <td class="py-4 px-4 text-xs text-slate-400 italic border-r border-slate-100">Belum ada perencanaan beban kerja.</td>
+                        <td colspan="7" class="py-4 text-center text-xs text-slate-300 italic">-</td>
+                        <td class="bg-indigo-50/50 py-4 text-center font-bold text-indigo-900">0j</td>
+                    `;
+                    tbody.appendChild(tr);
+                    return;
+                }
+
+                allocatedJobs.forEach((jobNo, idx) => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50/50 transition-colors";
+                    
+                    let firstColHtml = "";
+                    if (idx === 0) {
+                        firstColHtml = `
+                            <td rowspan="${allocatedJobs.length}" class="py-4 px-6 border-r border-slate-100 align-top bg-white">
+                                <span class="font-bold text-slate-800 block leading-tight">${member.name}</span>
+                                <span class="text-[10px] text-slate-400 font-medium mt-0.5 block">Kapasitas: ${member.dailyCapacity}j/hari</span>
+                            </td>
+                        `;
+                    }
+
+                    let daysCellsHtml = "";
+                    let projectTotal = 0;
+
+                    DAYS_OF_WEEK.forEach(day => {
+                        const dayAlloc = memberAllocations.find(a => a.jobNumber === jobNo && a.day === day);
+                        const hrs = dayAlloc ? dayAlloc.hours : 0;
+                        projectTotal += hrs;
+
+                        const totalMemberDayHours = memberAllocations.filter(a => a.day === day).reduce((sum, a) => sum + a.hours, 0);
+                        const isOverloaded = totalMemberDayHours > member.dailyCapacity;
+
+                        daysCellsHtml += `
+                            <td class="py-4 px-4 text-center relative group">
+                                <div class="inline-block relative">
+                                    <span class="font-bold ${hrs > 0 ? 'text-indigo-600' : 'text-slate-300'}" title="${dayAlloc && dayAlloc.description ? dayAlloc.description : ''}">
+                                        ${hrs > 0 ? hrs : '-'}
+                                    </span>
+                                    ${hrs > 0 ? `
+                                        <button onclick="removePlanItem('${member.id}', '${jobNo}', '${day}')" title="Hapus Plot Rencana" class="absolute -top-4 -right-4 hidden group-hover:flex bg-rose-600 text-white rounded-full w-5 h-5 text-[10px] font-black items-center justify-center hover:scale-110 shadow cursor-pointer">×</button>
+                                    ` : ''}
+                                </div>
+                                ${idx === allocatedJobs.length - 1 && totalMemberDayHours > 0 ? `
+                                    <div class="mt-1 text-[9px] font-black ${isOverloaded ? 'text-rose-700 bg-rose-100' : 'text-slate-500 bg-slate-100'} rounded py-0.5" title="Total akumulasi rencana hari ini">
+                                        Σ ${totalMemberDayHours}j
+                                    </div>
+                                ` : ''}
+                            </td>
+                        `;
+                    });
+
+                    tr.innerHTML = `
+                        ${firstColHtml}
+                        <td class="py-4 px-4 border-r border-slate-100">
+                            ${getJobCardHtml(jobNo)}
+                        </td>
+                        ${daysCellsHtml}
+                        <td class="py-4 px-4 text-center font-bold bg-indigo-50/50 text-indigo-900">${projectTotal}j</td>
+                    `;
+
+                    tbody.appendChild(tr);
+                });
+            });
+        }
+
+        // Action to remove specific planned workload item
+        function removePlanItem(memberId, jobNumber, day) {
+            if (state.activeRole !== 'Manager') {
+                showToast("Aksi Ditolak! Hanya Manager yang bisa merubah planning.", "error");
+                return;
+            }
+
+            openConfirmationModal(
+                "Batalkan Alokasi?",
+                `Apakah Anda ingin membatalkan rencana alokasi Job ${jobNumber} pada hari ${getDayTranslation(day)}?`,
+                () => {
+                    const weekStart = getActiveWeekStart();
+                    state.allocations = state.allocations.filter(
+                        a => !(a.memberId === memberId && a.jobNumber === jobNumber && a.day === day
+                            && (a.weekStart || BASE_WEEK_START) === weekStart)
+                    );
+                    showToast("Berhasil menghapus alokasi.", "success");
+                    saveState();
+                    renderAll();
+                }
+            );
+        }
+
+        // ================= TIMESHEET PORTAL LOGIC =================
+        function renderTimesheetPortal() {
+            const staffId = document.getElementById('timesheet-staff-picker').value;
+            const staffObj = state.members.find(m => m.id === staffId);
+            
+            if (!staffObj) {
+                document.getElementById('timesheet-active-name').innerText = "Tidak ada tim terdaftar";
+                return;
+            }
+
+            document.getElementById('timesheet-active-name').innerText = staffObj.name;
+
+            const tbody = document.getElementById('timesheet-grid-rows');
+            tbody.innerHTML = "";
+
+            const memberAllocations = getActiveAllocations().filter(a => a.memberId === staffId);
+            const memberTimesheets = getActiveTimesheets().filter(t => t.memberId === staffId);
+
+            const activeJobs = [...new Set([
+                ...memberAllocations.map(a => a.jobNumber),
+                ...memberTimesheets.map(t => t.jobNumber)
+            ])];
+
+            if (activeJobs.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="10" class="py-10 text-center text-sm text-slate-400 italic">
+                            Belum ada project / job yang diplot oleh Manager untuk Anda minggu ini.<br>
+                            <span class="text-xs">Hubungi Manager Anda untuk mengalokasikan beban kerja di tab Planner.</span>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            activeJobs.forEach(jobNo => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/50 transition-all";
+                
+                let dayInputsHtml = "";
+                let rowTotalActual = 0;
+
+                DAYS_OF_WEEK.forEach(day => {
+                    const planHours = memberAllocations.find(a => a.jobNumber === jobNo && a.day === day)?.hours || 0;
+                    const actualHours = memberTimesheets.find(t => t.jobNumber === jobNo && t.day === day)?.hours || 0;
+                    rowTotalActual += actualHours;
+
+                    const uniqueInputId = `ts_${staffId}_${jobNo.replace(/\s+/g, '')}_${day}`;
+                    
+                    // Determine initial validation glow (is actual > plan?)
+                    let inputColorClass = "border-slate-200 text-slate-700 bg-white focus:ring-emerald-100 focus:border-emerald-500";
+                    if (actualHours > planHours && planHours > 0) {
+                        inputColorClass = "border-rose-300 text-rose-700 bg-rose-50 focus:ring-rose-100 focus:border-rose-500";
+                    } else if (actualHours === planHours && planHours > 0) {
+                        inputColorClass = "border-emerald-200 text-emerald-700 bg-emerald-50/50 focus:ring-emerald-100 focus:border-emerald-500";
+                    }
+
+                    dayInputsHtml += `
+                        <td class="py-3 px-3 text-center">
+                            <div class="flex flex-col items-center gap-1.5">
+                                <input type="number" 
+                                    id="${uniqueInputId}" 
+                                    value="${actualHours || ''}" 
+                                    placeholder="${planHours}" 
+                                    min="0" max="24"
+                                    oninput="liveCheckOvertime('${staffId}', '${jobNo.replace(/\s+/g, '')}', '${day}', ${planHours}, this)"
+                                    onchange="handleTimesheetInputChange('${staffId}', '${jobNo}', '${day}', this.value)"
+                                    class="w-14 text-center text-sm font-bold border rounded-lg py-1 px-1.5 outline-none transition-all ${inputColorClass}">
+                                
+                                ${planHours > 0 ? `
+                                    <span class="text-[9px] text-indigo-500 font-semibold bg-indigo-50 px-1 rounded-xs">
+                                        Plan: ${planHours}j
+                                    </span>
+                                ` : `
+                                    <span class="text-[9px] text-slate-300">-</span>
+                                `}
+                            </div>
+                        </td>
+                    `;
+                });
+
+                // Get single representative description for this job from timesheet or allocation
+                const currentJobDesc = memberTimesheets.find(t => t.jobNumber === jobNo)?.description || 
+                                      memberAllocations.find(a => a.jobNumber === jobNo)?.description || "";
+
+                tr.innerHTML = `
+                    <td class="py-4 px-6 border-r border-slate-100">
+                        ${getJobCardHtml(jobNo)}
+                    </td>
+                    ${dayInputsHtml}
+                    <td class="py-3 px-3">
+                        <textarea 
+                            onchange="updateTimesheetDescription('${staffId}', '${jobNo}', this.value)"
+                            placeholder="Deskripsi aktivitas pekerjaan Anda..." 
+                            rows="2" 
+                            class="w-full text-xs p-1.5 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500 bg-slate-50 focus:bg-white transition-all outline-none resize-none leading-relaxed">${currentJobDesc}</textarea>
+                    </td>
+                    <td id="row-total-${staffId}-${jobNo.replace(/\s+/g, '')}" class="py-4 px-4 text-center font-bold bg-emerald-50 text-emerald-900">${rowTotalActual}j</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Real-time feedback glow when staff is typing hours
+        function liveCheckOvertime(staffId, sanitizedProjName, day, planHours, inputEl) {
+            const currentVal = parseInt(inputEl.value) || 0;
+            
+            // Apply visual danger/success rings instantly to the DOM
+            if (currentVal > planHours && planHours > 0) {
+                inputEl.className = "w-14 text-center text-sm font-bold border rounded-lg py-1 px-1.5 outline-none transition-all border-rose-300 text-rose-700 bg-rose-50 focus:ring-rose-200 focus:border-rose-500 animate-pulse";
+            } else if (currentVal === planHours && planHours > 0) {
+                inputEl.className = "w-14 text-center text-sm font-bold border rounded-lg py-1 px-1.5 outline-none transition-all border-emerald-200 text-emerald-700 bg-emerald-50 focus:ring-emerald-200 focus:border-emerald-500";
+                inputEl.classList.remove('animate-pulse');
+            } else {
+                inputEl.className = "w-14 text-center text-sm font-bold border rounded-lg py-1 px-1.5 outline-none transition-all border-slate-200 text-slate-700 bg-white focus:ring-emerald-100 focus:border-emerald-500";
+                inputEl.classList.remove('animate-pulse');
+            }
+        }
+
+        function handleTimesheetInputChange(staffId, jobNumber, day, value) {
+            const numVal = parseInt(value) || 0;
+            const weekStart = getActiveWeekStart();
+
+            const index = state.timesheets.findIndex(
+                t => t.memberId === staffId && t.jobNumber === jobNumber && t.day === day
+                    && (t.weekStart || BASE_WEEK_START) === weekStart
+            );
+
+            if (index !== -1) {
+                if (numVal === 0) {
+                    state.timesheets.splice(index, 1); 
+                } else {
+                    state.timesheets[index].hours = numVal;
+                }
+            } else if (numVal > 0) {
+                state.timesheets.push({
+                    id: `t_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
+                    memberId: staffId,
+                    jobNumber, day,
+                    hours: numVal,
+                    description: "",
+                    weekStart
+                });
+            }
+
+            const memberTimesheets = getActiveTimesheets().filter(t => t.memberId === staffId && t.jobNumber === jobNumber);
+            const total = memberTimesheets.reduce((sum, t) => sum + t.hours, 0);
+            
+            const totalCell = document.getElementById(`row-total-${staffId}-${jobNumber.replace(/\s+/g, '')}`);
+            if (totalCell) totalCell.innerText = `${total}j`;
+        }
+
+        // Helper to capture staff's description input
+        function updateTimesheetDescription(staffId, jobNumber, descValue) {
+            // Update across all timesheets for that job & staff
+            let matched = false;
+            state.timesheets.forEach(t => {
+                if (t.memberId === staffId && t.jobNumber === jobNumber) {
+                    t.description = descValue;
+                    matched = true;
+                }
+            });
+
+            // Fallback: If no timesheet hour is logged yet, we can update the description on allocations so it's not lost
+            if (!matched) {
+                state.allocations.forEach(a => {
+                    if (a.memberId === staffId && a.jobNumber === jobNumber) {
+                        a.description = descValue;
+                    }
+                });
+            }
+        }
+
+        function saveTimesheetData() {
+            saveState();
+            showToast("Sukses! Timesheet disimpan dan Dashboard telah diperbarui.", "success");
+            renderAll();
+        }
+
+        // ================= CONFIGURATION & DIRECTORY VIEW =================
+        function renderTeamAndProjectsView() {
+            // Team List
+            const teamUl = document.getElementById('team-list');
+            teamUl.innerHTML = "";
+
+            if (state.members.length === 0) {
+                teamUl.innerHTML = `<li class="py-3 text-center text-xs text-slate-400 italic">Belum ada karyawan.</li>`;
+            } else {
+                state.members.forEach(m => {
+                    const li = document.createElement('li');
+                    li.className = "py-3 flex items-center justify-between";
+                    li.innerHTML = `
+                        <div>
+                            <span class="font-bold text-slate-700 block">${m.name}</span>
+                            <span class="text-xs text-slate-400 font-semibold">${m.role} • Batas Maksimal: ${m.dailyCapacity} Jam/Hari</span>
+                        </div>
+                        <button onclick="removeTeamMember('${m.id}')" class="text-xs font-semibold text-rose-500 hover:text-rose-700 cursor-pointer">Hapus</button>
+                    `;
+                    teamUl.appendChild(li);
+                });
+            }
+
+            // Projects/Jobs List
+            const projUl = document.getElementById('projects-list');
+            projUl.innerHTML = "";
+
+            if (state.projects.length === 0) {
+                projUl.innerHTML = `<li class="py-3 text-center text-xs text-slate-400 italic">Belum ada job terdaftar.</li>`;
+            } else {
+                state.projects.forEach(job => {
+                    const status = resolveProjectStatus(job);
+                    const statusBadge = status === 'ongoing' ? 'bg-emerald-100 text-emerald-700' : status === 'upcoming' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600';
+                    const li = document.createElement('li');
+                    li.className = "py-3 flex items-start justify-between gap-2";
+                    li.innerHTML = `
+                        <div class="space-y-0.5">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="bg-indigo-100 text-indigo-900 font-black text-[9px] px-1.5 py-0.5 rounded tracking-wide uppercase">${job.jobNumber}</span>
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${statusBadge}">${status}</span>
+                                <span class="text-[10px] text-slate-500 font-bold bg-slate-100 px-1.5 py-0.5 rounded">${job.clientName}</span>
+                            </div>
+                            <span class="font-bold text-slate-700 block text-sm leading-tight">${job.jobName}</span>
+                            <span class="text-slate-400 text-[10px] block font-semibold">Job Induk: ${job.parentJob}</span>
+                            ${job.startDate ? `<span class="text-slate-400 text-[10px] block">${job.startDate} → ${job.endDate || '?'}</span>` : ''}
+                        </div>
+                        <button onclick="removeProject('${job.jobNumber}')" class="text-xs font-semibold text-rose-500 hover:text-rose-700 cursor-pointer pt-1 shrink-0">Hapus</button>
+                    `;
+                    projUl.appendChild(li);
+                });
+            }
+        }
+
+        function removeTeamMember(id) {
+            const member = state.members.find(m => m.id === id);
+            if (!member) return;
+
+            openConfirmationModal(
+                "Keluarkan Anggota?",
+                `Apakah Anda yakin menghapus ${member.name}? Seluruh data plotting kerja dan timesheet miliknya akan ikut dibersihkan secara permanen.`,
+                () => {
+                    state.members = state.members.filter(m => m.id !== id);
+                    state.allocations = state.allocations.filter(a => a.memberId !== id);
+                    state.timesheets = state.timesheets.filter(t => t.memberId !== id);
+                    showToast("Berhasil mengeluarkan anggota tim.", "success");
+                    saveState();
+                    renderAll();
+                    if (state.currentView === 'timesheet') {
+                        renderTimesheetPortal();
+                    }
+                }
+            );
+        }
+
+        function removeProject(jobNumber) {
+            const job = findJob(jobNumber);
+            const label = job ? `${job.jobNumber} - ${job.jobName}` : jobNumber;
+
+            openConfirmationModal(
+                "Hapus Job Kerja?",
+                `Apakah Anda yakin menghapus "${label}"? Seluruh alokasi kerja dan log timesheet pada job ini akan ikut dihapus dari database.`,
+                () => {
+                    state.projects = state.projects.filter(p => p.jobNumber !== jobNumber);
+                    state.allocations = state.allocations.filter(a => a.jobNumber !== jobNumber);
+                    state.timesheets = state.timesheets.filter(t => t.jobNumber !== jobNumber);
+                    showToast("Job kerja berhasil dihapus.", "success");
+                    saveState();
+                    renderAll();
+                    if (state.currentView === 'timesheet') {
+                        renderTimesheetPortal();
+                    }
+                }
+            );
+        }
+
+        // ================= EXPORT TO CSV FEATURE =================
+        function exportToCSV() {
+            const { dailyStats } = getAggregatedData();
+            let csvContent = "data:text/csv;charset=utf-8,";
+            
+            // Header Row
+            csvContent += "Nama Karyawan,Role,Hari Kerja,Beban Rencana (Planned Hours),Timesheet Aktual (Actual Hours),Lembur (Overtime)\n";
+
+            state.members.forEach(member => {
+                DAYS_OF_WEEK.forEach(day => {
+                    const stats = dailyStats[member.id]?.[day] || { planned: 0, actual: 0 };
+                    const diff = stats.actual > stats.planned ? (stats.actual - stats.planned) : 0;
+                    
+                    csvContent += `"${member.name}","${member.role}","${DAY_TRANSLATIONS[day]}",${stats.planned},${stats.actual},${diff}\n`;
+                });
+            });
+
+            // Trigger Browser Download
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Laporan_Overtime_Pekan_${state.currentWeekOffset}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Laporan Berhasil Diekspor ke CSV!", "success");
+        }
+    </script>
+</body>
+</html>
